@@ -40,18 +40,17 @@ const siteRoot = import.meta.env.BASE_URL.endsWith("/")
     </header>
 
     <main id="main">
-        <section class="canopy-scroll" id="top" aria-label="Ivan Sardon Medina">
-            <div class="canopy-pin" id="canopy-pin">
-                <canvas class="canopy-field" id="canopy-field" aria-hidden="true"></canvas>
-                <div class="canopy-copy">
-                <h1 class="canopy-name" id="canopy-name">
-                    <span class="name-line">Ivan</span>
-                    <span class="name-line">Sardon</span>
-                    <span class="name-line">Medina</span>
-                </h1>
-                <p class="canopy-line" data-i18n="canopy.line">Computer Science student at Universidad Católica San Pablo, in Arequipa, now on exchange at ICMC, Universidade de São Paulo, in São Carlos. I am open to collaborations.</p>
+        <section class="lens-hero-scroll" id="top" aria-label="Biconvex lens scene">
+            <div class="lens-hero-pin" id="lens-hero">
+                <div class="lens-app" id="lens-app"></div>
+                <p class="lens-glass-readout" id="lens-glass"></p>
+                <p class="lens-hint" id="lens-hint"></p>
+                <div class="lens-cursor" id="lens-cursor" aria-hidden="true">
+                    <svg viewBox="0 0 59 83" aria-hidden="true">
+                        <polygon class="face-dark" points="0,0 22.5,59 0,83" />
+                        <polygon class="face-light" points="0,0 59,59 22.5,59" />
+                    </svg>
                 </div>
-                <p class="canopy-hint" data-i18n="hint">Move the pointer</p>
             </div>
         </section>
 

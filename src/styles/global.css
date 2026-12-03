@@ -1304,88 +1304,83 @@ h3 {
     }
 }
 
-.canopy-scroll {
+.lens-hero-scroll {
     position: relative;
     height: 100dvh;
     margin-top: -76px;
-    background: var(--dbg-page-bg, #07080A);
+    background: #07090d;
 }
 
-.canopy-pin {
+.lens-hero-pin {
     position: sticky;
     top: 0;
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background: var(--dbg-page-bg, #07080A);
+    background: #07090d;
     touch-action: pan-y;
+    cursor: none;
 }
 
-.canopy-field {
+.lens-app {
     position: absolute;
     inset: 0;
-    z-index: 1;
+}
+
+.lens-app canvas {
+    display: block;
     width: 100%;
     height: 100%;
-    opacity: var(--dbg-glyph-opacity, 0.46);
-    pointer-events: none;
+    cursor: none;
 }
 
-.canopy-copy {
-    position: absolute;
-    z-index: 4;
-    left: var(--dbg-copy-left, 7vw);
-    top: 50%;
-    max-width: min(34rem, 44vw);
-    transform: translateY(calc(-46% + var(--dbg-copy-shift, 0px)));
-    pointer-events: none;
-}
-
-.canopy-line {
-    margin: 22px 0 0;
-    max-width: 36rem;
-    color: var(--dbg-line, #E7E1D6);
-    font-size: 1.02rem;
-    line-height: 1.45;
-}
-
-.canopy-name {
-    position: relative;
-    z-index: 4;
-    left: auto;
-    top: auto;
+.lens-hint,
+.lens-glass-readout {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 30;
     margin: 0;
-    max-width: none;
-    transform: none;
-    color: var(--dbg-name-fill, #E7E1D6);
-    -webkit-text-fill-color: var(--dbg-name-fill, #E7E1D6);
-    font-size: calc(clamp(4.4rem, 8.2vw, 7.5rem) * var(--dbg-name-scale, 1));
-    font-weight: 700;
-    line-height: var(--dbg-name-leading, 0.84);
-    letter-spacing: var(--dbg-name-track, -0.045em);
+    color: #e6edf4;
+    font: 13px/1.45 ui-sans-serif, system-ui, sans-serif;
     pointer-events: none;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    background: rgba(7, 9, 13, 0.88);
 }
 
-.name-line {
-    position: relative;
+.lens-hint {
+    bottom: 0;
+    padding: 10px 16px 14px;
+}
+
+.lens-glass-readout {
+    top: 0;
+    padding: 12px 16px;
+}
+
+.lens-cursor {
+    --lens-cursor: #c2c6cb;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 31;
+    width: 15.6px;
+    height: 21.9px;
+    pointer-events: none;
+    transform: translate(-80px, -80px);
+}
+
+.lens-cursor svg {
     display: block;
+    width: 100%;
+    height: 100%;
 }
 
-.canopy-hint {
-    position: absolute;
-    z-index: 4;
-    left: var(--dbg-copy-left, 7vw);
-    bottom: 28px;
-    margin: 0;
-    color: var(--dbg-page-ink, #E7E1D6);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 12px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    opacity: var(--dbg-hint-opacity, 0.72);
-    pointer-events: none;
+.lens-cursor .face-light {
+    fill: var(--lens-cursor);
+}
+
+.lens-cursor .face-dark {
+    fill: color-mix(in srgb, var(--lens-cursor) 78%, black);
 }
 
 .about-portrait {
@@ -1404,38 +1399,13 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .canopy-scroll {
+    .lens-hero-scroll {
         height: 100dvh;
     }
 }
 
-@media (max-width: 800px) {
-    .canopy-copy {
-        top: 12vh;
-        left: var(--dbg-copy-left, 7vw);
-        width: min(34rem, 44vw);
-        max-width: min(34rem, 44vw);
-        transform: translateY(var(--dbg-copy-shift, 0px));
-    }
-
-    .canopy-name {
-        top: auto;
-        left: auto;
-        transform: none;
-        font-size: calc(clamp(2rem, 8.2vw, 4.4rem) * var(--dbg-name-scale, 1));
-    }
-
-    .canopy-line {
-        max-width: 100%;
-    }
-
-    .canopy-hint {
-        left: var(--dbg-copy-left, 7vw);
-    }
-}
-
 @media (max-width: 720px) {
-    .canopy-scroll {
+    .lens-hero-scroll {
         margin-top: -66px;
     }
 

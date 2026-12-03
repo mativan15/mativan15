@@ -47,7 +47,8 @@ const bootBundle = () => ({
         const file = context.file;
         if (file.includes(`${path.sep}src${path.sep}scripts${path.sep}`)
             || file.includes(`${path.sep}src${path.sep}i18n${path.sep}`)
-            || file.includes(`${path.sep}src${path.sep}shaders${path.sep}`)) {
+            || file.includes(`${path.sep}src${path.sep}shaders${path.sep}`)
+            || file.includes(`${path.sep}src${path.sep}lens${path.sep}`)) {
             await buildBoot();
             context.server.ws.send({ type: "full-reload" });
             return [];
