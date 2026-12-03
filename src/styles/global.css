@@ -1306,7 +1306,7 @@ h3 {
 
 .canopy-scroll {
     position: relative;
-    height: 220vh;
+    height: 100dvh;
     margin-top: -76px;
     background: var(--dbg-page-bg, #07080A);
 }
@@ -1321,19 +1321,6 @@ h3 {
     touch-action: pan-y;
 }
 
-.lens-rig {
-    position: absolute;
-    z-index: 2;
-    left: calc(98% - min(34vh, 28vw));
-    top: calc(100% - min(17vh, 14vw));
-    width: min(68vh, 56vw);
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-}
-
 .canopy-field {
     position: absolute;
     inset: 0;
@@ -1341,16 +1328,6 @@ h3 {
     width: 100%;
     height: 100%;
     opacity: var(--dbg-glyph-opacity, 0.46);
-    pointer-events: none;
-}
-
-.lens-gl {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    width: 100%;
-    height: 100%;
-    opacity: var(--dbg-lens-opacity, 1);
     pointer-events: none;
 }
 
@@ -1380,7 +1357,8 @@ h3 {
     margin: 0;
     max-width: none;
     transform: none;
-    color: var(--dbg-page-ink, #E7E1D6);
+    color: var(--dbg-name-fill, #E7E1D6);
+    -webkit-text-fill-color: var(--dbg-name-fill, #E7E1D6);
     font-size: calc(clamp(4.4rem, 8.2vw, 7.5rem) * var(--dbg-name-scale, 1));
     font-weight: 700;
     line-height: var(--dbg-name-leading, 0.84);
@@ -1388,59 +1366,11 @@ h3 {
     pointer-events: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    --caustic-y: 78%;
-    --caustic-band: 22%;
-    --beam: 0.28;
 }
 
 .name-line {
     position: relative;
     display: block;
-}
-
-.canopy-name .name-fill,
-.canopy-name .name-rim,
-.canopy-name .name-beam {
-    display: block;
-    background: none;
-    animation: none;
-    font: inherit;
-    letter-spacing: inherit;
-    line-height: inherit;
-}
-
-.canopy-name .name-fill {
-    position: relative;
-    z-index: 1;
-    color: var(--dbg-name-fill, #6F6A62);
-    -webkit-text-fill-color: var(--dbg-name-fill, #6F6A62);
-}
-
-.canopy-name .name-rim {
-    position: absolute;
-    inset: 0;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-    z-index: 0;
-    -webkit-text-stroke: 0;
-    text-shadow: none;
-}
-
-.canopy-name .name-beam {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    -webkit-text-stroke: 0;
-}
-
-.canopy-name .name-beam .name-line {
-    color: var(--dbg-name-beam, #fffdf8);
-    -webkit-text-fill-color: var(--dbg-name-beam, #fffdf8);
-    opacity: var(--glow, 0);
-    text-shadow:
-        0 0 var(--dbg-glow-near, 14px) rgba(255, 252, 248, 0.95),
-        0 0 var(--dbg-glow-far, 32px) rgba(255, 248, 236, 0.55);
-    filter: grayscale(var(--dbg-name-gray, 1));
 }
 
 .canopy-hint {
@@ -1507,10 +1437,6 @@ h3 {
 @media (max-width: 720px) {
     .canopy-scroll {
         margin-top: -66px;
-    }
-
-    .lens-rig {
-        width: min(68vh, 56vw);
     }
 
     .about-portrait {

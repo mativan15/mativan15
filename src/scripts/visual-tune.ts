@@ -24,56 +24,11 @@ export interface TuneField {
 const STORAGE_KEY = "mativan15-visual-tune";
 
 export const TUNE_FIELDS: readonly TuneField[] = [
-    { id: "page.bg", group: "Page", label: "Page background", hint: "The black behind the whole page, including the lens scene.", kind: "color", cssVar: "--dbg-page-bg", default: "#07080a" },
+    { id: "page.bg", group: "Page", label: "Page background", hint: "The black behind the whole page.", kind: "color", cssVar: "--dbg-page-bg", default: "#07080a" },
     { id: "page.ink", group: "Page", label: "Page text", hint: "Main cream text color.", kind: "color", cssVar: "--dbg-page-ink", default: "#e7e1d6" },
     { id: "page.header", group: "Page", label: "Header color", hint: "The bar color after you scroll.", kind: "color", default: "#07080a" },
     { id: "page.headerAlpha", group: "Page", label: "Header strength", hint: "0 is see-through, 1 is solid. Starts at 88%.", kind: "number", min: 0, max: 1, step: 0.01, default: 0.88 },
     { id: "page.accent", group: "Page", label: "Accent", hint: "Amber used on buttons and repository links.", kind: "color", cssVar: "--dbg-accent", default: "#e8a04a" },
-
-    { id: "lens.scale", group: "Lens size", label: "Size", hint: "Multiplies the lens after it has been fitted. 1 is the current size.", kind: "number", min: 0.25, max: 2.2, step: 0.01, unit: "×", default: 1 },
-    { id: "lens.widthShare", group: "Lens size", label: "Width share", hint: "How much of the screen width the lens wants. 0.56 is 56%.", kind: "number", min: 0.15, max: 0.95, step: 0.01, default: 0.56 },
-    { id: "lens.heightShare", group: "Lens size", label: "Height share", hint: "How much of the screen height the lens wants. 0.68 is 68%.", kind: "number", min: 0.15, max: 1, step: 0.01, default: 0.68 },
-    { id: "lens.inset", group: "Lens size", label: "Right margin", hint: "Gap between the lens and the right edge, as a fraction of the width.", kind: "number", min: 0, max: 0.25, step: 0.005, default: 0.02 },
-    { id: "lens.gap", group: "Lens size", label: "Gap after the name", hint: "Space kept between the name and the lens, as a fraction of the width.", kind: "number", min: 0, max: 0.3, step: 0.005, default: 0.045 },
-    { id: "lens.scroll", group: "Lens size", label: "Scroll length", hint: "How many screen-heights the lens takes to rise. 2.2 is the current travel.", kind: "number", min: 1, max: 4, step: 0.05, unit: "× screen", default: 2.2 },
-    { id: "lens.yNudge", group: "Lens size", label: "Vertical nudge", hint: "Moves the lens down when positive, up when negative.", kind: "number", min: -500, max: 500, step: 1, unit: "px", default: 0 },
-    { id: "lens.opacity", group: "Lens size", label: "Lens opacity", hint: "The glass drawing. 0 hides it, 1 is solid.", kind: "number", min: 0, max: 1, step: 0.01, cssVar: "--dbg-lens-opacity", default: 1 },
-
-    { id: "lens.yawStart", group: "Lens turn", label: "Turn at the start", hint: "Degrees around the vertical axis when the scroll begins. 0 faces you, the round glass you have now.", kind: "number", min: -30, max: 360, step: 1, unit: "°", default: 0 },
-    { id: "lens.yawName", group: "Lens turn", label: "Turn at the name", hint: "Degrees when the lens lines up with the middle of the name. 90 shows the edge, like a lens seen from the side.", kind: "number", min: 0, max: 360, step: 1, unit: "°", default: 90 },
-    { id: "lens.yawEnd", group: "Lens turn", label: "Turn at the end", hint: "Degrees at the bottom of the opening scroll. 180 faces you again, so the glass is round.", kind: "number", min: 0, max: 360, step: 1, unit: "°", default: 180 },
-    { id: "lens.curve", group: "Lens turn", label: "Face curve", hint: "Radius of each curved face, measured in lens widths. Lower bulges more and focuses closer. 1.75 is a thick focusing lens.", kind: "number", min: 1.05, max: 4, step: 0.01, default: 1.75 },
-    { id: "lens.edge", group: "Lens turn", label: "Rim thickness", hint: "How thick the rim is, as a fraction of the lens radius. The middle is thicker because the faces bulge.", kind: "number", min: 0.02, max: 0.25, step: 0.005, default: 0.06 },
-
-    { id: "lens.lampDist", group: "Lens light", label: "Lamp distance", hint: "How far the lamp sits to the right of the lens, in lens radii. Farther makes the incoming rays more parallel, like the textbook drawing.", kind: "number", min: 2.5, max: 24, step: 0.1, unit: "× radius", default: 8 },
-    { id: "lens.lightY", group: "Lens light", label: "Lamp up / down", hint: "Raises the lamp above the lens when positive. 0 keeps it level with the glass.", kind: "number", min: -2, max: 2, step: 0.01, unit: "× radius", default: 0 },
-    { id: "lens.lightZ", group: "Lens light", label: "Lamp depth", hint: "Moves the lamp out of the page. 0 keeps it in the same plane as the lens, so the focus stays on the screen.", kind: "number", min: 0, max: 4, step: 0.01, unit: "× radius", default: 0 },
-    { id: "lens.gain", group: "Lens light", label: "Beam brightness", hint: "Strength of the orange beam. The current look is 2.7.", kind: "number", min: 0, max: 8, step: 0.01, default: 2.7 },
-    { id: "lens.beamAlpha", group: "Lens light", label: "Beam opacity", hint: "How solid the beam is after it is colored. 0.9 is the current look.", kind: "number", min: 0, max: 1.5, step: 0.01, default: 0.9 },
-    { id: "lens.knee", group: "Lens light", label: "Beam softness", hint: "Higher spreads the bright core into a wider glow.", kind: "number", min: 0.4, max: 24, step: 0.1, default: 6.4 },
-    { id: "lens.spine", group: "Lens light", label: "Beam core", hint: "The thin bright line leaving the lens toward the name.", kind: "number", min: 0, max: 40, step: 0.1, default: 14 },
-    { id: "lens.exitSoft", group: "Lens light", label: "Exit glow", hint: "The softer light around the beam after it leaves the glass.", kind: "number", min: 0, max: 1.5, step: 0.01, default: 0.22 },
-    { id: "lens.sigma", group: "Lens light", label: "Beam width", hint: "Thickness of the beam relative to the lens.", kind: "number", min: 0.005, max: 0.25, step: 0.001, default: 0.055 },
-    { id: "lens.beamCool", group: "Lens light", label: "Beam shadow color", hint: "The darker orange in the thin parts of the beam.", kind: "color", default: "#ed6910" },
-    { id: "lens.beamWarm", group: "Lens light", label: "Beam hot color", hint: "The pale color where the beam is densest.", kind: "color", default: "#fae8c7" },
-    { id: "lens.blur", group: "Lens light", label: "Beam blur", hint: "How much the beam is smeared. 1.3 is the current look.", kind: "number", min: 0.2, max: 6, step: 0.05, default: 1.3 },
-    { id: "lens.blurSpread", group: "Lens light", label: "Blur reach", hint: "How far that smear is allowed to extend, in pixels.", kind: "number", min: 0, max: 48, step: 1, unit: "px", default: 14 },
-
-    { id: "lens.ior", group: "Lens glass", label: "Refraction", hint: "Glass index. 1.52 is window glass. Lower is weaker bending, higher bends more.", kind: "number", min: 1.05, max: 2.4, step: 0.01, default: 1.52 },
-    { id: "lens.steer", group: "Lens glass", label: "Ray steer", hint: "How hard bent rays are pulled back toward the lamp direction. 0.6 is current.", kind: "number", min: 0, max: 1, step: 0.01, default: 0.6 },
-    { id: "lens.spread", group: "Lens glass", label: "Ray bundle", hint: "How wide the bundle of rays through the glass is.", kind: "number", min: 0.05, max: 1.2, step: 0.01, default: 0.36 },
-    { id: "lens.focus", group: "Lens glass", label: "Focus depth", hint: "Where inside the sphere the rays aim. 0.72 is current.", kind: "number", min: 0.05, max: 1.6, step: 0.01, default: 0.72 },
-    { id: "lens.bendNear", group: "Lens glass", label: "Center bend", hint: "How strongly the middle of the lens shifts the symbols behind it.", kind: "number", min: 0, max: 1, step: 0.01, default: 0.26 },
-    { id: "lens.bendFar", group: "Lens glass", label: "Edge bend", hint: "How strongly the rim of the lens shifts those symbols.", kind: "number", min: 0, max: 1, step: 0.01, default: 0.48 },
-    { id: "lens.glyphThrough", group: "Lens glass", label: "Symbols inside glass", hint: "How bright the page stays after the glass bends it. Higher is clearer glass.", kind: "number", min: 0, max: 1.4, step: 0.01, default: 0.82 },
-    { id: "lens.fresnel", group: "Lens glass", label: "Fresnel", hint: "How quickly the rim brightens as the surface turns away.", kind: "number", min: 0.2, max: 8, step: 0.05, default: 2.5 },
-    { id: "lens.rim", group: "Lens glass", label: "Rim brightness", hint: "1 is the current rim. 0 removes it.", kind: "number", min: 0, max: 3, step: 0.01, default: 1 },
-    { id: "lens.specPower", group: "Lens glass", label: "Highlight tightness", hint: "Higher makes the white glint smaller and sharper.", kind: "number", min: 1, max: 128, step: 1, default: 34 },
-    { id: "lens.specGain", group: "Lens glass", label: "Highlight strength", hint: "Brightness of that sharp glint.", kind: "number", min: 0, max: 2, step: 0.01, default: 0.42 },
-    { id: "lens.specSoft", group: "Lens glass", label: "Soft highlight tightness", hint: "The wider, duller shine on the glass.", kind: "number", min: 1, max: 32, step: 0.1, default: 7 },
-    { id: "lens.specSoftGain", group: "Lens glass", label: "Soft highlight strength", hint: "Brightness of the wider shine.", kind: "number", min: 0, max: 0.4, step: 0.005, default: 0.02 },
-    { id: "lens.glassSpine", group: "Lens glass", label: "Light caught in glass", hint: "The bright streak drawn inside the lens.", kind: "number", min: 0, max: 40, step: 0.1, default: 16 },
-    { id: "lens.glassCap", group: "Lens glass", label: "Glass brightness cap", hint: "The brightest the glass is allowed to get. 0.97 is current.", kind: "number", min: 0.2, max: 1.5, step: 0.01, default: 0.97 },
 
     { id: "glyph.opacity", group: "Floating symbols", label: "Field opacity", hint: "The whole layer of symbols behind the name. 0.46 is current.", kind: "number", min: 0, max: 1, step: 0.01, cssVar: "--dbg-glyph-opacity", default: 0.46 },
     { id: "glyph.alpha", group: "Floating symbols", label: "Symbol strength", hint: "Extra multiplier on each symbol. 1 leaves them as they are.", kind: "number", min: 0, max: 2, step: 0.01, default: 1 },
@@ -94,18 +49,11 @@ export const TUNE_FIELDS: readonly TuneField[] = [
     { id: "name.scale", group: "Name", label: "Name size", hint: "1 is the current size on every screen width.", kind: "number", min: 0.4, max: 1.8, step: 0.01, unit: "×", cssVar: "--dbg-name-scale", default: 1 },
     { id: "name.track", group: "Name", label: "Letter spacing", hint: "Negative pulls the letters tighter. Current is -0.045em.", kind: "number", min: -0.12, max: 0.08, step: 0.001, unit: "em", cssVar: "--dbg-name-track", default: -0.045 },
     { id: "name.leading", group: "Name", label: "Line spacing", hint: "Space between Ivan, Sardon, and Medina. 0.84 is current.", kind: "number", min: 0.6, max: 1.4, step: 0.01, cssVar: "--dbg-name-leading", default: 0.84 },
-    { id: "name.fill", group: "Name", label: "Resting color", hint: "The dim letters before the beam reaches them.", kind: "color", cssVar: "--dbg-name-fill", default: "#6f6a62" },
-    { id: "name.beam", group: "Name", label: "Lit color", hint: "The letters while the beam is on them.", kind: "color", cssVar: "--dbg-name-beam", default: "#fffdf8" },
-    { id: "name.glowNear", group: "Name", label: "Tight glow", hint: "The small halo on a lit letter.", kind: "number", min: 0, max: 48, step: 1, unit: "px", cssVar: "--dbg-glow-near", default: 14 },
-    { id: "name.glowFar", group: "Name", label: "Wide glow", hint: "The larger halo on a lit letter.", kind: "number", min: 0, max: 80, step: 1, unit: "px", cssVar: "--dbg-glow-far", default: 32 },
-    { id: "name.gray", group: "Name", label: "Lit letter gray", hint: "1 removes color from the lit letters. 0 lets the lit color show.", kind: "number", min: 0, max: 1, step: 0.01, cssVar: "--dbg-name-gray", default: 1 },
+    { id: "name.fill", group: "Name", label: "Name color", hint: "The headline letters.", kind: "color", cssVar: "--dbg-name-fill", default: "#e7e1d6" },
     { id: "name.left", group: "Name", label: "Name inset", hint: "Distance from the left edge.", kind: "number", min: 0, max: 30, step: 0.1, unit: "vw", cssVar: "--dbg-copy-left", default: 7 },
     { id: "name.shift", group: "Name", label: "Name vertical shift", hint: "Moves the name and the line under it. Positive is down.", kind: "number", min: -200, max: 200, step: 1, unit: "px", cssVar: "--dbg-copy-shift", default: 0 },
     { id: "name.line", group: "Name", label: "Line under the name", hint: "The sentence under the name.", kind: "color", cssVar: "--dbg-line", default: "#e7e1d6" },
     { id: "name.hintOpacity", group: "Name", label: "Hint opacity", hint: "The small “move the pointer” line.", kind: "number", min: 0, max: 1, step: 0.01, cssVar: "--dbg-hint-opacity", default: 0.72 },
-    { id: "name.beamFloor", group: "Name", label: "Letter glow floor", hint: "The least glow a letter keeps.", kind: "number", min: 0, max: 0.4, step: 0.005, default: 0.04 },
-    { id: "name.beamBase", group: "Name", label: "Letter glow base", hint: "How much of the beam reaches the letters.", kind: "number", min: 0, max: 1.5, step: 0.01, default: 0.28 },
-    { id: "name.beamTight", group: "Name", label: "Letter glow focus", hint: "Extra glow when the beam is gathered into a small band.", kind: "number", min: 0, max: 1.5, step: 0.01, default: 0.72 },
 
     { id: "shelf.idle", group: "Carousel motion", label: "Idle speed", hint: "Books per second while the pointer is away. About one book every 7 seconds.", kind: "number", min: 0, max: 1, step: 0.001, unit: "books/s", default: 0.135 },
     { id: "shelf.cruise", group: "Carousel motion", label: "Pointer speed", hint: "Books per second while the pointer rests on a side.", kind: "number", min: 0, max: 4, step: 0.001, unit: "books/s", default: 1.092 },
@@ -171,11 +119,6 @@ export const TUNE_FIELDS: readonly TuneField[] = [
 
 const fieldById = new Map(TUNE_FIELDS.map((field) => [field.id, field]));
 
-const EXACT_COLORS: Record<string, [number, number, number]> = {
-    "lens.beamCool": [0.93, 0.41, 0.06],
-    "lens.beamWarm": [0.98, 0.91, 0.78]
-};
-
 const values = new Map<string, number | string | boolean>();
 const listeners = new Set<() => void>();
 let generation = 0;
@@ -240,12 +183,9 @@ const hexChannels = (hex: string): [number, number, number] | null => {
 };
 
 export const tuneVec3 = (id: string): [number, number, number] => {
-    if (isTuneDefault(id) && EXACT_COLORS[id]) {
-        return EXACT_COLORS[id];
-    }
     const channels = hexChannels(c(id));
     if (!channels) {
-        return EXACT_COLORS[id] ?? [1, 1, 1];
+        return [1, 1, 1];
     }
     return [channels[0] / 255, channels[1] / 255, channels[2] / 255];
 };

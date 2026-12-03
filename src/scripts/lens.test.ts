@@ -49,10 +49,10 @@ describe("lens placement", () => {
         expect(nameClearance(1000, 10, 3)).toBe(10);
     });
 
-    it("keeps the original scroll length", () => {
-        expect(scrollHeight(800, false)).toBe(1760);
+    it("matches the viewport height", () => {
+        expect(scrollHeight(800, false)).toBe(800);
         expect(scrollHeight(800, true)).toBe(800);
-        expect(scrollHeight(777, false)).toBe(1709);
+        expect(scrollHeight(777, false)).toBe(777);
     });
 });
 
