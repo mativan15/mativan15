@@ -155,9 +155,10 @@ function toWorld(point, matrix, target) {
 const MAX_SEGMENTS = 320
 
 export function createBeams() {
-  const glow = makeRibbon(GLOW_COUNT * 3, 13.8, 3.4, 0.043, GLOW_GOLD)
-  glow.mesh.material.uniforms.uBeamLevel.value = 1.11
+  const glow = makeRibbon(GLOW_COUNT * 3, 12.38, 3.11, 0.048, GLOW_GOLD)
+  glow.mesh.material.uniforms.uBeamLevel.value = 1.02
   const core = makeRibbon(CORE_COUNT * 4, 0.72, 7.2, 0.78, GOLD)
+  core.mesh.material.uniforms.uBeamLevel.value = 1.27
   const red = makeRibbon(
     COLOR_COUNT * 3,
     1.15,
@@ -165,6 +166,7 @@ export function createBeams() {
     0.92,
     new THREE.Color('#ffce6f'),
   )
+  red.mesh.material.uniforms.uBeamLevel.value = 1.27
   const deep = makeRibbon(
     COLOR_COUNT * 3,
     0.38,
@@ -172,12 +174,13 @@ export function createBeams() {
     0.7,
     new THREE.Color('#ffefbc'),
   )
+  deep.mesh.material.uniforms.uBeamLevel.value = 1.27
   const tuning = {
     a: { count: CORE_COUNT, spread: 1, wavelength: 450, reflect: true },
     b: { count: COLOR_COUNT, spread: 1, wavelength: 656.3, reflect: false },
     c: { count: COLOR_COUNT, spread: 1, wavelength: 405, reflect: false },
     d: { count: GLOW_COUNT, spread: 1.3, wavelength: 529.3, reflect: false },
-    focus: 2,
+    focus: 1.57,
   }
   const inverse = new THREE.Matrix4()
   const localOrigin = new THREE.Vector3()

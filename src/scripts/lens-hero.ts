@@ -1,12 +1,14 @@
 // @ts-nocheck
 import { mountLensScene } from "../lens/mount.js";
+import { scrollHeight } from "./stage";
 
 const HINT =
-    "Move the pointer and the code wall tears like a bad television signal, strongest beside the cursor, then it settles. Drag empty space to look around. Right-drag moves the view, the scroll wheel zooms. Drag the glass lens or the name to move it, hold Alt to push it nearer or farther, arrow keys nudge the lens, Z and X spin it, C and V tilt it. The small dot is the lamp, not the lens: drag it to aim the rays, hold Shift to slide the bundle, I and K tilt the rays, J and L turn them, U and O slide them. W A S D and Q E move the camera.";
+    "Move the pointer and the code wall tears like a bad television signal, strongest beside the cursor, then it settles. Drag empty space to look around. Right-drag moves the view. Scroll the page to move through the scene. Drag the glass lens or the name to move it, hold Alt to push it nearer or farther, arrow keys nudge the lens, Z and X spin it, C and V tilt it. The small dot is the lamp, not the lens: drag it to aim the rays, hold Shift to slide the bundle, I and K tilt the rays, J and L turn them, U and O slide them. W A S D and Q E move the camera.";
 
 const CURSOR_HOT = { x: 0, y: 0 };
 
-export function startLensHero(_reducedMotion: boolean): void {
+export function startLensHero(reducedMotion: boolean): void {
+    const scrollSection = document.querySelector(".lens-hero-scroll");
     const host = document.getElementById("lens-hero");
     const app = document.getElementById("lens-app");
     const cursor = document.getElementById("lens-cursor");
@@ -15,6 +17,10 @@ export function startLensHero(_reducedMotion: boolean): void {
     if (!(host instanceof HTMLElement) || !(app instanceof HTMLElement)) {
         return;
     }
+    if (host.dataset.lensMounted === "1") {
+        return;
+    }
+    host.dataset.lensMounted = "1";
 
     if (hint) {
         hint.textContent = HINT;
@@ -42,12 +48,28 @@ export function startLensHero(_reducedMotion: boolean): void {
         document.documentElement.addEventListener("pointerleave", hide);
     }
 
+    const applyScrollTrackHeight = () => {
+        if (!(scrollSection instanceof HTMLElement)) {
+            return;
+        }
+        const view = window.innerHeight;
+        scrollSection.style.height = `${scrollHeight(view, reducedMotion)}px`;
+    };
+    applyScrollTrackHeight();
+    window.addEventListener("resize", applyScrollTrackHeight, { passive: true });
+
     host.classList.add("is-active");
-    mountLensScene({
+    const scene = mountLensScene({
         app,
         host,
         cursor,
         glass,
         hint,
+        reducedMotion,
+        onScrollTrackResize: applyScrollTrackHeight,
     });
+    if (scene?.scrollDrive) {
+        applyScrollTrackHeight();
+        scene.scrollDrive.refresh();
+    }
 }

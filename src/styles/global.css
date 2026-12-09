@@ -1354,7 +1354,7 @@ h3 {
 
 .lens-glass-readout {
     top: 0;
-    padding: 12px 16px;
+    padding: 12px 96px 12px 16px;
 }
 
 .lens-cursor {

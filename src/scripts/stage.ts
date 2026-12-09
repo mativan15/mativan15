@@ -4,7 +4,13 @@ export const preferredDiameter = (width: number, height: number): number => (
     Math.round(Math.min(height * 0.68, width * 0.56))
 );
 
-export const scrollHeight = (height: number, _reducedMotion: boolean): number => height;
+/** Viewport multiples for the sticky hero scroll track (apex at ~half of this range). */
+/** Larger = more scroll distance for the same story (slower, universal). */
+export const HERO_SCROLL_MULTIPLIER = 3.5;
+
+export const scrollHeight = (height: number, reducedMotion: boolean): number => (
+    reducedMotion ? height : Math.round(height * HERO_SCROLL_MULTIPLIER)
+);
 
 export const nameClearance = (width: number, measuredRight: number, measuredWidth: number): number => (
     measuredWidth > 2 ? measuredRight : width * 0.36

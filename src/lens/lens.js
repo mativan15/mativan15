@@ -112,7 +112,7 @@ export function createLens(letterTexture, studioTexture) {
       uIor: {
         value: new THREE.Vector3(sellmeier(656.3), sellmeier(587.6), sellmeier(486.1)),
       },
-      uFocus: { value: 2 },
+      uFocus: { value: 1.57 },
       uRadius: { value: LENS.radius },
       uAperture: { value: LENS.aperture },
       uFrontCenter: { value: new THREE.Vector3(...frame.frontCenter) },

@@ -5,7 +5,7 @@ import * as THREE from 'three'
 // leaving a circle. The glyph distortion itself is unchanged.
 
 export const TRAIL_LIFE = 650
-export const BRUSH_RADIUS = 0.1785
+export const BRUSH_RADIUS = 0.179
 
 // Strength is 1 at the pointer and 0 at the existing bubble edge.
 // Age eats that same curve, so the rim dies first and the center lasts.

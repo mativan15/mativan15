@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { transmit } from "./optics";
-import { lampSideways, lensFrame, lensYaw, nameClearance, preferredDiameter, scrollHeight } from "./stage";
+import { heroScrollProgress } from "../lens/scroll-drive.js";
+import { APEX_T, lerpScalar } from "../lens/scroll-story-math.js";
+import { HERO_SCROLL_MULTIPLIER, lampSideways, lensFrame, lensYaw, nameClearance, preferredDiameter, scrollHeight } from "./stage";
 
 describe("lens placement", () => {
     it("keeps a wide lens on the right when the name leaves room", () => {
@@ -49,10 +51,10 @@ describe("lens placement", () => {
         expect(nameClearance(1000, 10, 3)).toBe(10);
     });
 
-    it("matches the viewport height", () => {
-        expect(scrollHeight(800, false)).toBe(800);
+    it("extends the hero track unless reduced motion is on", () => {
+        expect(scrollHeight(800, false)).toBe(Math.round(800 * HERO_SCROLL_MULTIPLIER));
         expect(scrollHeight(800, true)).toBe(800);
-        expect(scrollHeight(777, false)).toBe(777);
+        expect(scrollHeight(777, false)).toBe(Math.round(777 * HERO_SCROLL_MULTIPLIER));
     });
 });
 
@@ -95,5 +97,28 @@ describe("refraction", () => {
 
     it("ignores a ray that misses the sphere", () => {
         expect(transmit([40, 30, 0], [-1, 0, 0], [0, 0, 0], 10)).toBeNull();
+    });
+});
+
+describe("hero scroll story math", () => {
+    it("hits start, apex, and end keyframes", () => {
+        expect(lerpScalar(0, 10, 20, 0)).toBe(0);
+        expect(lerpScalar(0, 10, 20, APEX_T)).toBe(10);
+        expect(lerpScalar(0, 10, 20, 1)).toBe(20);
+    });
+});
+
+describe("hero scroll drive", () => {
+    it("maps scroll through a tall section to 0..1", () => {
+        const height = 2400;
+        const view = 800;
+        expect(heroScrollProgress(0, 0, height, view)).toBe(0);
+        expect(heroScrollProgress(1600, 0, height, view)).toBe(1);
+        expect(heroScrollProgress(800, 0, height, view)).toBe(0.5);
+    });
+
+    it("clamps before and after the section track", () => {
+        expect(heroScrollProgress(-100, 0, 1000, 800)).toBe(0);
+        expect(heroScrollProgress(9000, 0, 1000, 800)).toBe(1);
     });
 });

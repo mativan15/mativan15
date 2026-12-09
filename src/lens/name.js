@@ -8,6 +8,8 @@ import fontData from './fonts/inter-bold-name.json' with { type: 'json' }
 // so the side faces show when the camera moves.
 const LINES = ['Ivan', 'Sardon', 'Medina']
 export const NAME_ANCHOR = new THREE.Vector3(0, 12, 94)
+/** Slight scale on the extruded headline (1 is the sandbox size). */
+export const NAME_SIZE_SCALE = 0.9
 
 const FILL = new THREE.Color('#6f6a62')
 const LIT = new THREE.Color('#fffdf8')
@@ -23,7 +25,8 @@ export function createName(camera, canvas) {
   const font = new Font(fontData)
   const distance = Math.max(40, camera.position.distanceTo(NAME_ANCHOR))
   const span = 2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)
-  const size = fontPixels(canvas.clientWidth) * (span / Math.max(1, canvas.clientHeight))
+  const size =
+    fontPixels(canvas.clientWidth) * (span / Math.max(1, canvas.clientHeight)) * NAME_SIZE_SCALE
   const depth = size * 0.16
   const gap = size * 0.84
 

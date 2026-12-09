@@ -10,6 +10,9 @@ import { mountDebug } from './debug.js'
 import { createName } from './name.js'
 import { updateNameLight } from './name-light.js'
 import { createGuides } from './guides.js'
+import { HOME_POSE, applyHomePose } from './home-pose.js'
+import { bindHeroScrollDrive } from './scroll-drive.js'
+import { applyScrollCameraZoom, applyScrollStory, captureApexBaseline } from './scroll-story.js'
 
 /**
  * @param {{
@@ -18,10 +21,12 @@ import { createGuides } from './guides.js'
  *   hint?: HTMLElement | null;
  *   glass?: HTMLElement | null;
  *   host: HTMLElement;
+ *   reducedMotion?: boolean;
+ *   onScrollTrackResize?: () => void;
  * }} roots
  */
 export function mountLensScene(roots) {
-  const { app, cursor, hint, glass, host } = roots
+  const { app, cursor, hint, glass, host, reducedMotion = false, onScrollTrackResize } = roots
   const width = () => Math.max(1, host.clientWidth)
   const height = () => Math.max(1, host.clientHeight)
 
@@ -37,10 +42,10 @@ export function mountLensScene(roots) {
   scene.background = new THREE.Color(0x07090d)
 
   const camera = new THREE.PerspectiveCamera(38, width() / height(), 0.5, 8000)
-  camera.position.set(168, 18, -128)
+  camera.position.fromArray(HOME_POSE.camera)
 
   const orbit = new OrbitControls(camera, renderer.domElement)
-  orbit.target.set(-16, 6, 22)
+  orbit.target.fromArray(HOME_POSE.target)
   orbit.enableDamping = true
   orbit.dampingFactor = 0.08
   orbit.mouseButtons = {
@@ -48,8 +53,8 @@ export function mountLensScene(roots) {
     MIDDLE: THREE.MOUSE.DOLLY,
     RIGHT: THREE.MOUSE.PAN,
   }
+  orbit.enableZoom = false
   orbit.update()
-  orbit.saveState()
 
   const studio = createStudio()
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -106,6 +111,11 @@ export function mountLensScene(roots) {
     ring: true,
   }
 
+  applyHomePose({ camera, orbit, name })
+  orbit.saveState()
+
+  const scrollStoryBaseline = captureApexBaseline({ camera, orbit, lens, name, beams })
+
   const initial = {
     lensPosition: lens.position.clone(),
     lensQuaternion: lens.quaternion.clone(),
@@ -150,10 +160,12 @@ export function mountLensScene(roots) {
     state.blur = 0.45
     state.darken = 0.15
     state.ring = true
+    camera.position.copy(initial.cameraPosition)
+    orbit.target.copy(initial.target)
     orbit._sphericalDelta.set(0, 0, 0)
     orbit._panOffset.set(0, 0, 0)
     orbit._scale = 1
-    orbit.reset()
+    orbit.update()
     panel?.restore()
   }
 
@@ -163,6 +175,8 @@ export function mountLensScene(roots) {
     letters,
     beams,
     lens,
+    name,
+    orbit,
     ring,
     lamp,
     fill,
@@ -194,22 +208,38 @@ export function mountLensScene(roots) {
   let running = true
   let frameId = 0
 
+  const scrollSection = host.closest('.lens-hero-scroll') ?? host
+  const scrollDrive = bindHeroScrollDrive(scrollSection)
+
   function resize() {
     const w = width()
     const h = height()
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     renderer.setSize(w, h)
+    onScrollTrackResize?.()
+    scrollDrive.refresh()
   }
 
   const resizeObserver = new ResizeObserver(() => resize())
   resizeObserver.observe(host)
+  const scrollStoryScene = {
+    camera,
+    orbit,
+    lens,
+    name,
+    beams,
+  }
+  const scrollStoryOpts = { baseline: scrollStoryBaseline, reducedMotion }
 
   function frame() {
     if (!running) return
     const dt = Math.min(0.05, clock.getDelta())
     controls.update(dt)
+    scrollDrive.refresh()
+    applyScrollStory(scrollDrive, scrollStoryScene, scrollStoryOpts)
     orbit.update()
+    applyScrollCameraZoom(scrollDrive, scrollStoryScene, scrollStoryOpts)
 
     lamp.position.copy(state.beamAnchor).addScaledVector(state.beamDir, -95)
     beams.update(lens, state.beamDir, state.beamAnchor)
@@ -263,17 +293,25 @@ export function mountLensScene(roots) {
 
   const visibilityObserver = new IntersectionObserver(
     (entries) => {
-      const visible = entries.some((entry) => entry.isIntersecting)
+      if (host.clientHeight < 8) return
+      const entry = entries[0]
+      if (!entry) return
+      const visible = entry.isIntersecting && entry.intersectionRatio > 0.01
       if (visible && !running) {
         running = true
         clock.getDelta()
         frameId = requestAnimationFrame(frame)
-      } else if (!visible && running) {
+        return
+      }
+      if (!visible && running) {
+        const rect = host.getBoundingClientRect()
+        const offscreen = rect.bottom <= 0 || rect.top >= window.innerHeight
+        if (!offscreen) return
         running = false
         cancelAnimationFrame(frameId)
       }
     },
-    { threshold: 0.05 },
+    { threshold: [0, 0.05, 0.1] },
   )
   visibilityObserver.observe(host)
 
@@ -293,11 +331,13 @@ export function mountLensScene(roots) {
   }
 
   return {
+    scrollDrive,
     destroy() {
       running = false
       cancelAnimationFrame(frameId)
       resizeObserver.disconnect()
       visibilityObserver.disconnect()
+      scrollDrive.dispose()
       orbit.dispose()
       renderer.dispose()
       app.removeChild(renderer.domElement)

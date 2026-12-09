@@ -4,9 +4,10 @@
 const STYLE = `
 #debug-toggle {
   position: fixed;
-  top: 10px;
-  right: 12px;
-  z-index: 40;
+  top: max(10px, env(safe-area-inset-top, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  z-index: 220;
+  pointer-events: auto;
   cursor: auto;
   color: #e6edf4;
   background: rgba(7, 9, 13, 0.88);
@@ -18,8 +19,9 @@ const STYLE = `
 #debug-panel {
   position: fixed;
   top: 44px;
-  right: 12px;
-  z-index: 40;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  z-index: 220;
+  pointer-events: auto;
   cursor: auto;
   width: min(320px, calc(100vw - 24px));
   max-height: calc(100vh - 56px);
@@ -173,6 +175,7 @@ export function mountDebug(ctx) {
   const pullers = []
 
   const hideCursor = (hide) => {
+    if (!ctx.cursor) return
     ctx.cursor.style.opacity = hide ? '0' : '1'
   }
   for (const node of [toggle, panel]) {
@@ -289,6 +292,7 @@ export function mountDebug(ctx) {
       c: { ...ctx.beams.tuning.c },
       d: { ...ctx.beams.tuning.d },
     },
+    focus: ctx.beams.tuning.focus,
   }
 
   const light = section('Illumination', true)
@@ -436,6 +440,7 @@ export function mountDebug(ctx) {
         fillLight: round(ctx.fill.intensity, 2),
         keyLight: round(ctx.keyLight.intensity, 2),
         roomReflection: round(ctx.scene.environmentIntensity, 2),
+        focusDistance: round(ctx.beams.tuning.focus, 2),
         brassRing: ctx.state.ring,
       },
       beams: {
@@ -475,6 +480,15 @@ export function mountDebug(ctx) {
         ringRoughness: round(ctx.ring.material.roughness, 2),
         ringReflection: round(ctx.ring.material.envMapIntensity, 2),
         warmReflection: round(ctx.getWarm(), 2),
+      },
+      pose: {
+        camera: ctx.camera.position.toArray().map((v) => round(v, 2)),
+        target: ctx.orbit?.target?.toArray?.().map((v) => round(v, 2)) ?? null,
+        name: ctx.name?.position?.toArray?.().map((v) => round(v, 2)) ?? null,
+        lensPosition: ctx.lens.position.toArray().map((v) => round(v, 2)),
+        lensQuaternion: ctx.lens.quaternion.toArray().map((v) => round(v, 4)),
+        beamDir: ctx.state.beamDir.toArray().map((v) => round(v, 4)),
+        beamAnchor: ctx.state.beamAnchor.toArray().map((v) => round(v, 2)),
       },
     }
   }
@@ -583,7 +597,7 @@ export function mountDebug(ctx) {
       ctx.state.ring = true
       ctx.scene.background.copy(saved.void)
       ctx.renderer.setClearColor(saved.void, 1)
-      ctx.cursor.style.removeProperty('--cursor')
+      ctx.cursor?.style.removeProperty('--cursor')
       ctx.letters.ink.head.copy(saved.inks.head)
       ctx.letters.ink.gold.copy(saved.inks.gold)
       ctx.letters.ink.gray.copy(saved.inks.gray)
@@ -605,7 +619,7 @@ export function mountDebug(ctx) {
       ctx.scene.environmentIntensity = 0.72
       glass.uInsideGain.value = 0.57
       glass.uShine.value = 1
-      ctx.beams.tuning.focus = 2
+      ctx.beams.tuning.focus = saved.focus
       glass.uAbsorb.value = 0.41
       glass.uTear.value = 1
       ctx.letters.material.uniforms.uTear.value = 1
@@ -614,7 +628,7 @@ export function mountDebug(ctx) {
       ctx.letters.tuning.goldCut = 0.42
       for (const key of ['a', 'b', 'c', 'd']) Object.assign(ctx.beams.tuning[key], saved.tuning[key])
       ctx.pointerField.tuning.life = 650
-      ctx.pointerField.tuning.radius = 0.1785
+      ctx.pointerField.tuning.radius = 0.179
       for (const [name, uniforms] of Object.entries(ribbons)) {
         uniforms.uWidth.value = saved.ribbon[name].width
         uniforms.uSharp.value = saved.ribbon[name].sharp
