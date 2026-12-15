@@ -18,6 +18,7 @@ const en = {
     "lang.label": "Language",
     "lang.changed": "Language changed to English",
     "hint": "Move the pointer",
+    "hero.idle": "Scroll, or drag to look around",
     "canopy.line": "Computer Science student at Universidad Católica San Pablo, in Arequipa, now on exchange at ICMC, Universidade de São Paulo, in São Carlos. I am open to collaborations.",
     "work.title": "Selected work",
     "work.intro": "One book for each repository. The note says what the program actually does.",

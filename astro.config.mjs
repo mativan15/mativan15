@@ -21,6 +21,10 @@ const buildBoot = () => {
         minify: production,
         sourcemap: !production,
         legalComments: "none",
+        define: {
+            "import.meta.env.DEV": String(!production),
+            "import.meta.env.PROD": String(production),
+        },
         plugins: [
             {
                 name: "glsl-raw",
@@ -47,7 +51,8 @@ const bootBundle = () => ({
         const file = context.file;
         if (file.includes(`${path.sep}src${path.sep}scripts${path.sep}`)
             || file.includes(`${path.sep}src${path.sep}i18n${path.sep}`)
-            || file.includes(`${path.sep}src${path.sep}shaders${path.sep}`)) {
+            || file.includes(`${path.sep}src${path.sep}shaders${path.sep}`)
+            || file.includes(`${path.sep}src${path.sep}lens${path.sep}`)) {
             await buildBoot();
             context.server.ws.send({ type: "full-reload" });
             return [];

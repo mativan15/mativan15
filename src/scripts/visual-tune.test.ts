@@ -7,8 +7,7 @@ afterEach(() => {
 
 describe("visual tune", () => {
     it("starts on the values the page already uses", () => {
-        expect(n("lens.ior")).toBe(1.52);
-        expect(n("lens.gain")).toBe(2.7);
+        expect(n("glyph.alpha")).toBe(1);
         expect(n("shelf.idle")).toBe(0.135);
         expect(n("shelf.cruise")).toBe(1.092);
         expect(n("shade.tightEdge")).toBe(0.92);
@@ -16,14 +15,14 @@ describe("visual tune", () => {
     });
 
     it("exports only the controls that moved, then restores the original look", () => {
-        setTune("lens.ior", 1.4);
-        setTune("lens.gain", 2.7);
+        setTune("glyph.alpha", 0.9);
+        setTune("shelf.idle", 0.135);
         const text = exportTuneText();
-        expect(text).toContain("lens.ior: 1.52 -> 1.4");
-        expect(text).not.toContain("lens.gain:");
-        expect(isTuneDefault("lens.gain")).toBe(true);
+        expect(text).toContain("glyph.alpha: 1 -> 0.9");
+        expect(text).not.toContain("shelf.idle:");
+        expect(isTuneDefault("shelf.idle")).toBe(true);
         resetTune();
-        expect(n("lens.ior")).toBe(1.52);
+        expect(n("glyph.alpha")).toBe(1);
         expect(tuneChanges()).toEqual([]);
     });
 });

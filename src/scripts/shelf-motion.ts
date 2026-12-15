@@ -107,14 +107,16 @@ export const SHELF_SHADE_OPEN: ShelfShade = {
 /** How solid the page color is at a point, 0 at the left edge and 100 at the right. */
 export function shadeAlpha(shade: ShelfShade, fromLeftPercent: number): number {
     const point = Math.min(fromLeftPercent, 100 - fromLeftPercent);
-    const stops: [number, number][] = [
-        [0, shade.edge],
-        [shade.a, shade.aAlpha],
-        [shade.b, shade.bAlpha],
-        [shade.c, shade.cAlpha],
-        [shade.d, 0],
-        [50, 0]
-    ].sort((left, right) => left[0] - right[0]);
+    const stops: [number, number][] = (
+        [
+            [0, shade.edge],
+            [shade.a, shade.aAlpha],
+            [shade.b, shade.bAlpha],
+            [shade.c, shade.cAlpha],
+            [shade.d, 0],
+            [50, 0]
+        ] satisfies [number, number][]
+    ).sort((left, right) => left[0] - right[0]);
     if (point <= stops[0][0]) {
         return stops[0][1];
     }

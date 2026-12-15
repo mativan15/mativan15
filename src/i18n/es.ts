@@ -18,6 +18,7 @@ const es = {
     "lang.label": "Idioma",
     "lang.changed": "Idioma cambiado a español",
     "hint": "Mueve el puntero",
+    "hero.idle": "Desplaza, o arrastra para mirar alrededor",
     "canopy.line": "Estudiante de Ciencia de la Computación en la Universidad Católica San Pablo, en Arequipa, ahora de intercambio en el ICMC, Universidade de São Paulo, en São Carlos. Estoy abierto a colaboraciones.",
     "work.title": "Trabajo seleccionado",
     "work.intro": "Un libro por repositorio. La nota dice lo que el programa hace de verdad.",
