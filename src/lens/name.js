@@ -7,7 +7,7 @@ import fontData from './fonts/inter-bold-name.json' with { type: 'json' }
 // the letters keep one orientation in the world, and a shallow extrusion
 // so the side faces show when the camera moves.
 const LINES = ['Ivan', 'Sardon', 'Medina']
-export const NAME_ANCHOR = new THREE.Vector3(0, 12, 94)
+export const NAME_ANCHOR = new THREE.Vector3(0, 0, 94)
 /** Slight scale on the extruded headline (1 is the sandbox size). */
 export const NAME_SIZE_SCALE = 0.9
 

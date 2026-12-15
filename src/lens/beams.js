@@ -83,6 +83,7 @@ function makeRibbon(maxQuads, width, sharp, gain, color = GOLD) {
   geometry.setAttribute('aPower', new THREE.BufferAttribute(new Float32Array(verts), 1))
   geometry.setAttribute('aScale', new THREE.BufferAttribute(new Float32Array(verts), 1))
   geometry.setAttribute('aTone', new THREE.BufferAttribute(new Float32Array(verts), 1))
+  geometry.setAttribute('aFade', new THREE.BufferAttribute(new Float32Array(verts), 1))
   for (const attribute of Object.values(geometry.attributes)) {
     attribute.setUsage(THREE.DynamicDrawUsage)
   }
@@ -103,6 +104,7 @@ function makeRibbon(maxQuads, width, sharp, gain, color = GOLD) {
       uGain: { value: gain },
       uBeamLevel: { value: 0.8 },
       uColor: { value: color.clone() },
+      uWhiteMix: { value: 0.88 },
       uInvModel: { value: new THREE.Matrix4() },
       uRadius: { value: LENS.radius },
       uAperture: { value: LENS.aperture },
@@ -117,9 +119,11 @@ function makeRibbon(maxQuads, width, sharp, gain, color = GOLD) {
   return { mesh, quads: 0 }
 }
 
-function writeQuad(ribbon, a, b, power, scale, tone) {
+function writeQuad(ribbon, a, b, power, scale, tone, fadeA = 1, fadeB = 1) {
   const delta = new THREE.Vector3().subVectors(b, a)
   if (delta.lengthSq() < 1e-4) return
+  const fades = ribbon.mesh.geometry.attributes.aFade
+  if ((ribbon.quads + 1) * 6 > fades.count) return
   const dir = delta.normalize()
   const centers = ribbon.mesh.geometry.attributes.aCenter
   const dirs = ribbon.mesh.geometry.attributes.aDir
@@ -128,21 +132,22 @@ function writeQuad(ribbon, a, b, power, scale, tone) {
   const scales = ribbon.mesh.geometry.attributes.aScale
   const tones = ribbon.mesh.geometry.attributes.aTone
   const corners = [
-    [a, -1],
-    [b, -1],
-    [b, 1],
-    [a, -1],
-    [b, 1],
-    [a, 1],
+    [a, -1, fadeA],
+    [b, -1, fadeB],
+    [b, 1, fadeB],
+    [a, -1, fadeA],
+    [b, 1, fadeB],
+    [a, 1, fadeA],
   ]
   let v = ribbon.quads * 6
-  for (const [point, side] of corners) {
+  for (const [point, side, fade] of corners) {
     centers.setXYZ(v, point.x, point.y, point.z)
     dirs.setXYZ(v, dir.x, dir.y, dir.z)
     sides.setX(v, side)
     powers.setX(v, power)
     scales.setX(v, scale)
     tones.setX(v, tone)
+    fades.setX(v, fade)
     v += 1
   }
   ribbon.quads += 1
@@ -155,12 +160,12 @@ function toWorld(point, matrix, target) {
 const MAX_SEGMENTS = 320
 
 export function createBeams() {
-  const glow = makeRibbon(GLOW_COUNT * 3, 12.38, 3.11, 0.048, GLOW_GOLD)
+  const glow = makeRibbon(GLOW_COUNT * 6, 12.38, 3.11, 0.048, GLOW_GOLD)
   glow.mesh.material.uniforms.uBeamLevel.value = 1.02
-  const core = makeRibbon(CORE_COUNT * 4, 0.72, 7.2, 0.78, GOLD)
+  const core = makeRibbon(CORE_COUNT * 8, 0.72, 7.2, 0.78, GOLD)
   core.mesh.material.uniforms.uBeamLevel.value = 1.27
   const red = makeRibbon(
-    COLOR_COUNT * 3,
+    COLOR_COUNT * 6,
     1.15,
     5.4,
     0.92,
@@ -168,7 +173,7 @@ export function createBeams() {
   )
   red.mesh.material.uniforms.uBeamLevel.value = 1.27
   const deep = makeRibbon(
-    COLOR_COUNT * 3,
+    COLOR_COUNT * 6,
     0.38,
     11,
     0.7,
@@ -274,14 +279,19 @@ export function createBeams() {
       noteSegment(a, b, strength, rayId, 6)
     }
     const far = origin.clone().addScaledVector(direction, 320)
+    const farEnd = origin.clone().addScaledVector(direction, 640)
+    const back = origin.clone().addScaledVector(direction, -150)
     if (!result.hit || !result.entry) {
+      writeQuad(ribbon, back, origin, 0.55 * look.power, scale, tone, 0, 1)
       paint(origin, far, 0.55)
+      writeQuad(ribbon, far, farEnd, 0.55 * look.power, scale, tone, 1, 0)
       return
     }
     const entry = toWorld(result.entry, lens.matrixWorld, worldA).clone()
     // Carry the drawn segment a fraction of a millimetre past the surface so the
     // glass depth cuts it off exactly on the glass, instead of a pixel early.
     const contact = entry.clone().addScaledVector(direction, 0.35)
+    writeQuad(ribbon, back, origin, look.power, scale, tone, 0, 1)
     if (!result.transmit) {
       writeQuad(ribbon, origin, contact, look.power, scale, tone)
       pushSegment(ribbon, origin, entry, look.power, rayId, scale, tone)
@@ -290,13 +300,17 @@ export function createBeams() {
     const exit = toWorld(result.exit, lens.matrixWorld, worldB).clone()
     const leave = new THREE.Vector3(...result.transmit).transformDirection(lens.matrixWorld)
     const after = exit.clone().addScaledVector(leave, 170)
+    const afterEnd = exit.clone().addScaledVector(leave, 340)
     writeQuad(ribbon, origin, contact, look.power, scale, tone)
     paint(entry, exit, result.transmitPower)
     paint(exit, after, result.transmitPower)
+    writeQuad(ribbon, after, afterEnd, result.transmitPower * look.power, scale, tone, 1, 0)
     if (withReflection && result.reflect) {
       const bounce = new THREE.Vector3(...result.reflect).transformDirection(lens.matrixWorld)
       const reflected = entry.clone().addScaledVector(bounce, 70)
+      const reflectedEnd = entry.clone().addScaledVector(bounce, 140)
       writeQuad(ribbon, entry, reflected, result.fresnelEntry * look.power, scale, tone)
+      writeQuad(ribbon, reflected, reflectedEnd, result.fresnelEntry * look.power, scale, tone, 1, 0)
     }
   }
 
@@ -348,6 +362,7 @@ export function createBeams() {
       geometry.attributes.aPower.needsUpdate = true
       geometry.attributes.aScale.needsUpdate = true
       geometry.attributes.aTone.needsUpdate = true
+      geometry.attributes.aFade.needsUpdate = true
     }
     fieldTexture.needsUpdate = true
   }

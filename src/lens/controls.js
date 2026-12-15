@@ -52,7 +52,7 @@ export function bindControls({ canvas, camera, orbit, lens, lamp, name, state })
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
     raycaster.setFromCamera(pointer, camera)
-    const hits = raycaster.intersectObjects([lens, lamp, name], true).filter((hit) => hit.object.visible)
+    const hits = raycaster.intersectObjects([lens, name], true).filter((hit) => hit.object.visible)
     const kind = hits.length ? objectKind(hits[0].object) : null
     if (!kind) return
     orbit.enabled = false

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { SCROLL_STORY_KEYFRAMES } from './scroll-story-config.js'
-import { APEX_T, lerpScalar, lerpVec3, storyEase, storyPhase } from './scroll-story-math.js'
+import { APEX_T, lerpScalar, lerpVec3, smoothstep, storyPhase } from './scroll-story-math.js'
 
 const RIBBON_KEYS = ['glow', 'core', 'red', 'deep']
 
@@ -38,28 +38,30 @@ export function captureApexBaseline(scene) {
 }
 
 const _vec3 = new THREE.Vector3()
-const _eulerApex = new THREE.Euler()
-const _eulerStart = new THREE.Euler()
-const _eulerEnd = new THREE.Euler()
 const _qApex = new THREE.Quaternion()
 const _qStart = new THREE.Quaternion()
 const _qEnd = new THREE.Quaternion()
 const _qMix = new THREE.Quaternion()
+const _qYaw = new THREE.Quaternion()
+const _axisY = new THREE.Vector3(0, 1, 0)
 const _pos = [0, 0, 0]
 const _colorA = new THREE.Color()
 const _colorB = new THREE.Color()
 const _colorMix = new THREE.Color()
 
+/** Color uses smoothstep on each half so the exit is gradual, not a late snap. */
+function gradualEase(t) {
+  return smoothstep(t)
+}
+
 function lerpStoryColor(startHex, apexHex, endHex, progress) {
   const { segment, t } = storyPhase(progress)
-  const e = storyEase(t, segment)
-  _colorA.set(`#${apexHex}`)
-  if (segment === 'enter') {
-    _colorB.set(startHex)
-  } else {
-    _colorB.set(endHex)
-  }
-  _colorMix.copy(_colorB).lerp(_colorA, e)
+  const e = gradualEase(t)
+  const apex = apexHex.startsWith('#') ? apexHex : `#${apexHex}`
+  _colorA.set(apex)
+  _colorB.set(segment === 'enter' ? startHex : endHex)
+  if (segment === 'enter') _colorMix.copy(_colorB).lerp(_colorA, e)
+  else _colorMix.copy(_colorA).lerp(_colorB, e)
   return _colorMix
 }
 
@@ -72,38 +74,30 @@ export function applyScrollStory(scroll, scene, opts) {
   const keys = SCROLL_STORY_KEYFRAMES
 
   lerpVec3(keys.lens.position.start, baseline.lensPosition, keys.lens.position.end, progress, _pos)
+  _pos[0] = baseline.lensPosition[0]
   scene.lens.position.fromArray(_pos)
 
   lerpVec3(keys.name.position.start, baseline.namePosition, keys.name.position.end, progress, _pos)
+  _pos[0] = baseline.namePosition[0]
   scene.name.position.fromArray(_pos)
 
   _qApex.fromArray(baseline.lensQuaternion)
-  _eulerApex.setFromQuaternion(_qApex, 'XYZ')
-  _eulerStart.set(
-    _eulerApex.x + keys.lens.rotation.start[0],
-    _eulerApex.y + keys.lens.rotation.start[1],
-    _eulerApex.z + keys.lens.rotation.start[2],
-    'XYZ',
-  )
-  _eulerEnd.set(
-    _eulerApex.x + keys.lens.rotation.end[0],
-    _eulerApex.y + keys.lens.rotation.end[1],
-    _eulerApex.z + keys.lens.rotation.end[2],
-    'XYZ',
-  )
-  _qStart.setFromEuler(_eulerStart)
-  _qEnd.setFromEuler(_eulerEnd)
+  _qYaw.setFromAxisAngle(_axisY, -Math.PI / 2)
+  _qStart.copy(_qApex).multiply(_qYaw)
+  _qYaw.setFromAxisAngle(_axisY, Math.PI / 2)
+  _qEnd.copy(_qApex).multiply(_qYaw)
   const { segment, t } = reducedMotion ? { segment: 'enter', t: 1 } : storyPhase(progress)
-  const eased = storyEase(t, segment)
   if (segment === 'enter') {
-    _qMix.copy(_qStart).slerp(_qApex, eased)
+    _qMix.copy(_qStart).slerp(_qApex, t)
   } else {
-    _qMix.copy(_qApex).slerp(_qEnd, eased)
+    _qMix.copy(_qApex).slerp(_qEnd, t)
   }
   scene.lens.quaternion.copy(_qMix)
 
   const beamMul = lerpScalar(keys.beamBrightness.start, 1, keys.beamBrightness.end, progress)
+  scene.beams.levelScale = beamMul
   const spreadMul = lerpScalar(keys.beamSpread.start, 1, keys.beamSpread.end, progress)
+  const whiteMix = lerpScalar(keys.beamWhiteMix.start, 0.88, keys.beamWhiteMix.end, progress, gradualEase)
   const { tuning } = scene.beams
   tuning.a.spread = baseline.beamSpread.a * spreadMul
   tuning.b.spread = baseline.beamSpread.b * spreadMul
@@ -111,14 +105,16 @@ export function applyScrollStory(scroll, scene, opts) {
   tuning.d.spread = baseline.beamSpread.d * spreadMul
 
   for (const key of RIBBON_KEYS) {
-    scene.beams[key].material.uniforms.uBeamLevel.value = baseline.beamLevels[key] * beamMul
+    const uniforms = scene.beams[key].material.uniforms
+    uniforms.uBeamLevel.value = baseline.beamLevels[key] * beamMul
+    uniforms.uWhiteMix.value = whiteMix
     lerpStoryColor(
       keys.beamColor.start[key],
       baseline.beamColors[key],
       keys.beamColor.end[key],
       progress,
     )
-    scene.beams[key].material.uniforms.uColor.value.copy(_colorMix)
+    uniforms.uColor.value.copy(_colorMix)
   }
 }
 
@@ -130,7 +126,7 @@ export function applyScrollCameraZoom(scroll, scene, opts) {
   const progress = reducedMotion ? APEX_T : scroll.progress
   const zoom = lerpScalar(
     SCROLL_STORY_KEYFRAMES.cameraZoom.start,
-    1,
+    SCROLL_STORY_KEYFRAMES.cameraZoom.apex,
     SCROLL_STORY_KEYFRAMES.cameraZoom.end,
     progress,
   )

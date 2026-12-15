@@ -9,7 +9,6 @@ import { bindPointerField } from './interference.js'
 import { mountDebug } from './debug.js'
 import { createName } from './name.js'
 import { updateNameLight } from './name-light.js'
-import { createGuides } from './guides.js'
 
 const app = document.querySelector('#app')
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
@@ -81,7 +80,7 @@ const lamp = new THREE.Mesh(
 lamp.userData.kind = 'lamp'
 
 const name = createName(camera, renderer.domElement)
-scene.add(createGuides(), letters.mesh, lens, lamp, name, beams.glow, beams.core, beams.red, beams.deep)
+scene.add(letters.mesh, lens, lamp, name, beams.glow, beams.core, beams.red, beams.deep)
 lens.material.uniforms.uBeamField.value = beams.field.texture
 
 const state = {

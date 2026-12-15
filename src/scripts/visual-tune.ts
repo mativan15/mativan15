@@ -41,9 +41,9 @@ export const TUNE_FIELDS: readonly TuneField[] = [
     { id: "glyph.speed", group: "Floating symbols", label: "Drift speed", hint: "1 is the current pace. 0 holds them still.", kind: "number", min: 0, max: 3, step: 0.01, default: 1 },
     { id: "glyph.drift", group: "Floating symbols", label: "Drift distance", hint: "How far the slow swell moves each symbol. 1 is current.", kind: "number", min: 0, max: 4, step: 0.01, default: 1 },
     { id: "glyph.pushRadius", group: "Floating symbols", label: "Pointer push radius", hint: "How far from the pointer symbols start to move away.", kind: "number", min: 0, max: 400, step: 1, unit: "px", default: 168 },
-    { id: "glyph.push", group: "Floating symbols", label: "Pointer push", hint: "How far a symbol is shoved. 36 is current.", kind: "number", min: 0, max: 120, step: 1, unit: "px", default: 36 },
-    { id: "glyph.waterPush", group: "Floating symbols", label: "Wake strength", hint: "How hard a moving pointer drags the symbol field.", kind: "number", min: 0, max: 2, step: 0.01, default: 0.85 },
-    { id: "glyph.waterDamp", group: "Floating symbols", label: "Wake fade", hint: "How quickly that wake dies. Lower fades faster.", kind: "number", min: 0.05, max: 0.98, step: 0.01, default: 0.55 },
+    { id: "glyph.push", group: "Floating symbols", label: "Pointer push", hint: "How far a symbol is shoved.", kind: "number", min: 0, max: 120, step: 1, unit: "px", default: 28 },
+    { id: "glyph.waterPush", group: "Floating symbols", label: "Wake strength", hint: "How hard a moving pointer drags the symbol field.", kind: "number", min: 0, max: 2, step: 0.01, default: 1.03 },
+    { id: "glyph.waterDamp", group: "Floating symbols", label: "Wake fade", hint: "How quickly that wake dies. Lower fades faster.", kind: "number", min: 0.05, max: 0.98, step: 0.01, default: 0.7 },
     { id: "glyph.pause", group: "Floating symbols", label: "Pause the drift", hint: "Stops the swell. The pointer can still push symbols.", kind: "toggle", default: false },
 
     { id: "name.scale", group: "Name", label: "Name size", hint: "1 is the current size on every screen width.", kind: "number", min: 0.4, max: 1.8, step: 0.01, unit: "×", cssVar: "--dbg-name-scale", default: 1 },

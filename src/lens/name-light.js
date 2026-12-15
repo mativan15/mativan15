@@ -9,7 +9,7 @@ const TIGHT = 0.72
 
 const local = new THREE.Vector3()
 
-export function updateNameLight(name, samples) {
+export function updateNameLight(name, samples, levelScale = 1) {
   if (!name) return
   const lines = name.userData.lines
   if (!lines?.length) return
@@ -68,11 +68,12 @@ export function updateNameLight(name, samples) {
   const sigma = Math.max(spread * 1.15, nameHeight * 0.42)
   name.userData.beam = strength
 
+  const lit = Math.max(0, levelScale)
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index]
     const fall = Math.exp(-((line.localY - midY) * (line.localY - midY)) / (2 * sigma * sigma))
     const glow = weightSum > 0
-      ? Math.min(1, fall * (0.2 + 0.8 * reach) * (0.35 + 0.65 * Math.max(tight, enough)))
+      ? Math.min(1, fall * (0.2 + 0.8 * reach) * (0.35 + 0.65 * Math.max(tight, enough))) * lit
       : 0
     line.material.emissiveIntensity = glow * 0.85
     line.glowMaterial.opacity = glow * 0.32

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { createLetterPlane } from './letters.js'
+import { createLetterPlane, PLANE_X } from './letters.js'
 import { createLens } from './lens.js'
 import { createBeams } from './beams.js'
 import { createStudio } from './studio.js'
@@ -9,7 +9,6 @@ import { bindPointerField } from './interference.js'
 import { mountDebug } from './debug.js'
 import { createName } from './name.js'
 import { updateNameLight } from './name-light.js'
-import { createGuides } from './guides.js'
 import { HOME_POSE, applyHomePose } from './home-pose.js'
 import { bindHeroScrollDrive } from './scroll-drive.js'
 import { applyScrollCameraZoom, applyScrollStory, captureApexBaseline } from './scroll-story.js'
@@ -18,7 +17,6 @@ import { applyScrollCameraZoom, applyScrollStory, captureApexBaseline } from './
  * @param {{
  *   app: HTMLElement;
  *   cursor?: HTMLElement | null;
- *   hint?: HTMLElement | null;
  *   glass?: HTMLElement | null;
  *   host: HTMLElement;
  *   reducedMotion?: boolean;
@@ -26,7 +24,7 @@ import { applyScrollCameraZoom, applyScrollStory, captureApexBaseline } from './
  * }} roots
  */
 export function mountLensScene(roots) {
-  const { app, cursor, hint, glass, host, reducedMotion = false, onScrollTrackResize } = roots
+  const { app, cursor, glass, host, reducedMotion = false, onScrollTrackResize } = roots
   const width = () => Math.max(1, host.clientWidth)
   const height = () => Math.max(1, host.clientHeight)
 
@@ -91,15 +89,23 @@ export function mountLensScene(roots) {
     }),
   )
   ring.userData.kind = 'lens'
+  lens.frustumCulled = false
+  ring.frustumCulled = false
   lens.add(ring)
   const lamp = new THREE.Mesh(
     new THREE.SphereGeometry(3.2, 20, 14),
     new THREE.MeshBasicMaterial({ color: 0xb9dcff }),
   )
   lamp.userData.kind = 'lamp'
+  lamp.visible = false
+  lamp.raycast = () => {}
 
   const name = createName(camera, renderer.domElement)
-  scene.add(createGuides(), letters.mesh, lens, lamp, name, beams.glow, beams.core, beams.red, beams.deep)
+  name.frustumCulled = false
+  name.traverse((node) => {
+    node.frustumCulled = false
+  })
+  scene.add(letters.mesh, lens, lamp, name, beams.glow, beams.core, beams.red, beams.deep)
   lens.material.uniforms.uBeamField.value = beams.field.texture
 
   const state = {
@@ -111,7 +117,7 @@ export function mountLensScene(roots) {
     ring: true,
   }
 
-  applyHomePose({ camera, orbit, name })
+  applyHomePose({ camera, orbit, name, viewportHeight: height() })
   orbit.saveState()
 
   const scrollStoryBaseline = captureApexBaseline({ camera, orbit, lens, name, beams })
@@ -240,10 +246,15 @@ export function mountLensScene(roots) {
     applyScrollStory(scrollDrive, scrollStoryScene, scrollStoryOpts)
     orbit.update()
     applyScrollCameraZoom(scrollDrive, scrollStoryScene, scrollStoryOpts)
+    const wallLimit = PLANE_X + 8
+    if (camera.position.x < wallLimit) {
+      camera.position.x = wallLimit
+      camera.lookAt(orbit.target)
+    }
 
     lamp.position.copy(state.beamAnchor).addScaledVector(state.beamDir, -95)
     beams.update(lens, state.beamDir, state.beamAnchor)
-    updateNameLight(name, beams.lightSamples)
+    updateNameLight(name, beams.lightSamples, beams.levelScale ?? 1)
 
     lens.updateMatrixWorld()
     inverse.copy(lens.matrixWorld).invert()
@@ -325,10 +336,6 @@ export function mountLensScene(roots) {
       frameId = requestAnimationFrame(frame)
     }
   })
-
-  if (hint) {
-    hint.hidden = false
-  }
 
   return {
     scrollDrive,

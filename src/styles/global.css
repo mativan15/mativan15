@@ -1334,27 +1334,18 @@ h3 {
     cursor: none;
 }
 
-.lens-hint,
 .lens-glass-readout {
     position: fixed;
+    top: 0;
     left: 0;
     right: 0;
     z-index: 30;
     margin: 0;
+    padding: 12px 96px 12px 16px;
     color: #e6edf4;
     font: 13px/1.45 ui-sans-serif, system-ui, sans-serif;
     pointer-events: none;
     background: rgba(7, 9, 13, 0.88);
-}
-
-.lens-hint {
-    bottom: 0;
-    padding: 10px 16px 14px;
-}
-
-.lens-glass-readout {
-    top: 0;
-    padding: 12px 96px 12px 16px;
 }
 
 .lens-cursor {

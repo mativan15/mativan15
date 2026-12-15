@@ -5,10 +5,12 @@ attribute float aSide;
 attribute float aPower;
 attribute float aScale;
 attribute float aTone;
+attribute float aFade;
 
 varying float vSide;
 varying float vPower;
 varying float vTone;
+varying float vFade;
 varying vec3 vWorld;
 
 uniform float uWidth;
@@ -23,6 +25,7 @@ void main() {
   vSide = aSide;
   vPower = aPower;
   vTone = aTone;
+  vFade = aFade;
   vWorld = pos;
   gl_Position = projectionMatrix * viewMatrix * vec4(pos, 1.0);
 }
@@ -31,6 +34,7 @@ void main() {
 varying float vSide;
 varying float vPower;
 varying float vTone;
+varying float vFade;
 varying vec3 vWorld;
 
 uniform mat4 uInvModel;
@@ -42,6 +46,7 @@ uniform float uSharp;
 uniform float uGain;
 uniform float uBeamLevel;
 uniform vec3 uColor;
+uniform float uWhiteMix;
 
 void main() {
   float g = exp(-uSharp * vSide * vSide);
@@ -49,7 +54,7 @@ void main() {
   float hot = dense / (dense + 0.55);
   // One color for the ray. A wide stretch of the core clips toward white.
   vec3 ink = uColor * mix(0.78, 1.0, clamp(vTone, 0.0, 1.0));
-  vec3 hotColor = min(mix(ink, vec3(1.0), 0.88), vec3(0.98));
+  vec3 hotColor = min(mix(ink, vec3(1.0), clamp(uWhiteMix, 0.0, 1.0)), vec3(0.98));
   float clip = smoothstep(0.28, 0.82, hot);
   vec3 color = min(mix(ink, hotColor, clip) * hot, vec3(0.98)) * uBeamLevel;
 
@@ -67,5 +72,6 @@ void main() {
     else gap = 0.0;
   }
   color *= smoothstep(0.0, 0.8, gap);
+  color *= smoothstep(0.0, 1.0, vFade);
   gl_FragColor = vec4(color, 1.0);
 }

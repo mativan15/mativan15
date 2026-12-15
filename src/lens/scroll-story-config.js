@@ -5,25 +5,24 @@
 export const SCROLL_STORY_KEYFRAMES = {
   lens: {
     position: {
-      start: [118, -108, -72],
-      end: [118, 108, -72],
+      /** X is ignored: the lens stays on the apex X. */
+      start: [0, -108, -72],
+      end: [0, 108, -72],
     },
-    /** Euler XYZ radians added on top of apex orientation at start/end. */
-    rotation: {
-      start: [0.42, -0.62, 0.15],
-      end: [-0.42, -0.62, -0.15],
-    },
+    /** Euler offsets removed. Scroll yaw is ±90° around Y in scroll-story.js. */
+    rotation: null,
   },
   name: {
     position: {
-      /** View-left (+Z), upper / lower (±Y); camera looks −X. */
-      start: [-42, 118, 148],
-      end: [-42, -94, 148],
+      /** X is ignored: the name stays on the apex X. Y/Z move upper-left to lower-left. */
+      start: [0, 118, 148],
+      end: [0, -94, 148],
     },
   },
-  /** 1 = apex camera distance; larger = zoomed out. */
+  /** 1 = the saved home distance. Lower is closer. */
   cameraZoom: {
     start: 1.24,
+    apex: 0.89,
     end: 1.24,
   },
   /** Uniform multiplier on all beam ribbon uBeamLevel values. */
@@ -31,10 +30,18 @@ export const SCROLL_STORY_KEYFRAMES = {
     start: 0.32,
     end: 0.32,
   },
-  /** Multiplier on apex beam spread (debug slider max ~1.8). */
+  /** Multiplier on apex beam spread. Apex stays 1; ends are much wider. */
   beamSpread: {
-    start: 1.85,
-    end: 1.85,
+    start: 3.2,
+    end: 3.2,
+  },
+  /**
+   * How much each ray is pulled toward white (shader). 0.88 is the tuned apex.
+   * Lower at the ends so the start/finish tints read on every ribbon.
+   */
+  beamWhiteMix: {
+    start: 0.22,
+    end: 0.22,
   },
   /** Ribbon tints at start/end; apex uses captured scene colors. */
   beamColor: {
@@ -45,10 +52,10 @@ export const SCROLL_STORY_KEYFRAMES = {
       deep: '#f0b0ff',
     },
     end: {
-      glow: '#ffd78a',
-      core: '#7ec8ff',
-      red: '#ffcda8',
-      deep: '#a8ffe8',
+      glow: '#6eb6ff',
+      core: '#ff7ad9',
+      red: '#7dffc3',
+      deep: '#c9a6ff',
     },
   },
 }

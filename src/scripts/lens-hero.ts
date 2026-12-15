@@ -2,9 +2,6 @@
 import { mountLensScene } from "../lens/mount.js";
 import { scrollHeight } from "./stage";
 
-const HINT =
-    "Move the pointer and the code wall tears like a bad television signal, strongest beside the cursor, then it settles. Drag empty space to look around. Right-drag moves the view. Scroll the page to move through the scene. Drag the glass lens or the name to move it, hold Alt to push it nearer or farther, arrow keys nudge the lens, Z and X spin it, C and V tilt it. The small dot is the lamp, not the lens: drag it to aim the rays, hold Shift to slide the bundle, I and K tilt the rays, J and L turn them, U and O slide them. W A S D and Q E move the camera.";
-
 const CURSOR_HOT = { x: 0, y: 0 };
 
 export function startLensHero(reducedMotion: boolean): void {
@@ -13,7 +10,6 @@ export function startLensHero(reducedMotion: boolean): void {
     const app = document.getElementById("lens-app");
     const cursor = document.getElementById("lens-cursor");
     const glass = document.getElementById("lens-glass");
-    const hint = document.getElementById("lens-hint");
     if (!(host instanceof HTMLElement) || !(app instanceof HTMLElement)) {
         return;
     }
@@ -21,10 +17,6 @@ export function startLensHero(reducedMotion: boolean): void {
         return;
     }
     host.dataset.lensMounted = "1";
-
-    if (hint) {
-        hint.textContent = HINT;
-    }
 
     if (cursor) {
         let overHero = false;
@@ -64,7 +56,6 @@ export function startLensHero(reducedMotion: boolean): void {
         host,
         cursor,
         glass,
-        hint,
         reducedMotion,
         onScrollTrackResize: applyScrollTrackHeight,
     });

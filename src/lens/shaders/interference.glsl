@@ -37,7 +37,8 @@ vec3 interferenceColor(vec3 color, vec2 frag, float mask) {
   float tick = floor(uTime * 9.0);
   float linePick = interferenceHash(vec2(row, tick));
   float dash = interferenceHash(vec2(floor(frag.x / 3.0), row + tick * 3.0));
-  float stripGrad = pow(clamp(mask, 0.0, 1.0), 2.4);
+  float stripMask = clamp(mask, 0.0, 1.0);
+  float stripGrad = pow(smoothstep(0.16, 1.0, stripMask), 2.4);
   float bar = step(0.78, linePick) * step(0.55, dash) * stripGrad;
   float hue = interferenceHash(vec2(row, tick + 5.0));
   vec3 pixel = hue < 0.333
@@ -45,7 +46,7 @@ vec3 interferenceColor(vec3 color, vec2 frag, float mask) {
     : hue < 0.666
       ? vec3(0.0, 1.0, 0.0)
       : vec3(0.0, 0.0, 1.0);
-  color = mix(color, pixel, bar * 0.63);
+  color = mix(color, pixel, bar * 0.36);
 
   vec2 size = max(uResolution, vec2(1.0));
   vec2 d = frag / size - uPointer;
