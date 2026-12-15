@@ -29,7 +29,7 @@ function objectKind(object) {
   return null
 }
 
-export function bindControls({ canvas, camera, orbit, lens, lamp, name, state }) {
+export function bindControls({ canvas, camera, orbit, lens, lamp, name, state, allowCameraTranslate }) {
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
   let drag = null
@@ -127,7 +127,7 @@ export function bindControls({ canvas, camera, orbit, lens, lamp, name, state })
       if (HOLD.has('d')) move.addScaledVector(right, cameraStep)
       if (HOLD.has('q')) move.y -= cameraStep
       if (HOLD.has('e')) move.y += cameraStep
-      if (move.lengthSq() > 0) {
+      if (move.lengthSq() > 0 && (!allowCameraTranslate || allowCameraTranslate())) {
         camera.position.add(move)
         orbit.target.add(move)
       }

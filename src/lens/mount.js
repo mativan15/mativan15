@@ -6,12 +6,12 @@ import { createBeams } from './beams.js'
 import { createStudio } from './studio.js'
 import { bindControls } from './controls.js'
 import { bindPointerField } from './interference.js'
-import { mountDebug } from './debug.js'
 import { createName } from './name.js'
 import { updateNameLight } from './name-light.js'
 import { HOME_POSE, applyHomePose } from './home-pose.js'
 import { bindHeroScrollDrive } from './scroll-drive.js'
 import { applyScrollCameraZoom, applyScrollStory, captureApexBaseline } from './scroll-story.js'
+import { isDebugMode, onDebugMode } from './debug-mode.js'
 
 /**
  * @param {{
@@ -23,7 +23,12 @@ import { applyScrollCameraZoom, applyScrollStory, captureApexBaseline } from './
  *   onScrollTrackResize?: () => void;
  * }} roots
  */
-export function mountLensScene(roots) {
+const noopDebugPanel = {
+  pull() {},
+  restore() {},
+}
+
+export async function mountLensScene(roots) {
   const { app, cursor, glass, host, reducedMotion = false, onScrollTrackResize } = roots
   const width = () => Math.max(1, host.clientWidth)
   const height = () => Math.max(1, host.clientHeight)
@@ -52,6 +57,10 @@ export function mountLensScene(roots) {
     RIGHT: THREE.MOUSE.PAN,
   }
   orbit.enableZoom = false
+  orbit.enablePan = isDebugMode()
+  onDebugMode((on) => {
+    orbit.enablePan = on
+  })
   orbit.update()
 
   const studio = createStudio()
@@ -155,7 +164,7 @@ export function mountLensScene(roots) {
     scene.environment = next
   }
 
-  let panel
+  let panel = noopDebugPanel
   function reset() {
     lens.position.copy(initial.lensPosition)
     lens.quaternion.copy(initial.lensQuaternion)
@@ -176,26 +185,29 @@ export function mountLensScene(roots) {
   }
 
   const pointerField = bindPointerField(renderer.domElement)
-  panel = mountDebug({
-    state,
-    letters,
-    beams,
-    lens,
-    name,
-    orbit,
-    ring,
-    lamp,
-    fill,
-    keyLight: key,
-    camera,
-    scene,
-    renderer,
-    cursor: cursor ?? null,
-    pointerField,
-    getWarm: () => look.warm,
-    applyWarm,
-    reset,
-  })
+  if (import.meta.env.DEV) {
+    const { mountDebug } = await import('./debug.js')
+    panel = mountDebug({
+      state,
+      letters,
+      beams,
+      lens,
+      name,
+      orbit,
+      ring,
+      lamp,
+      fill,
+      keyLight: key,
+      camera,
+      scene,
+      renderer,
+      cursor: cursor ?? null,
+      pointerField,
+      getWarm: () => look.warm,
+      applyWarm,
+      reset,
+    })
+  }
   const resolution = new THREE.Vector2()
   const viewProjection = new THREE.Matrix4()
 
@@ -207,6 +219,7 @@ export function mountLensScene(roots) {
     lamp,
     name,
     state,
+    allowCameraTranslate: isDebugMode,
   })
 
   const clock = new THREE.Clock()

@@ -10,6 +10,7 @@ import {
     tuneValue,
     type TuneField
 } from "./visual-tune";
+import { isDebugMode, onDebugMode } from "../lens/debug-mode.js";
 
 const FLAG_KEY = "mativan15-visual-debug";
 const OPEN_KEY = "mativan15-visual-debug-open";
@@ -175,6 +176,11 @@ export function startVisualDebug(): void {
     const mount = document.createElement("div");
     shadow.append(style, mount);
     document.body.append(host);
+    const applyMode = (on: boolean): void => {
+        host.hidden = !on;
+    };
+    applyMode(isDebugMode());
+    onDebugMode(applyMode);
 
     let open = wantsDebug() && panelStartsOpen();
     let query = "";

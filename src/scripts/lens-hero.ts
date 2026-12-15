@@ -51,16 +51,51 @@ export function startLensHero(reducedMotion: boolean): void {
     window.addEventListener("resize", applyScrollTrackHeight, { passive: true });
 
     host.classList.add("is-active");
-    const scene = mountLensScene({
+    void mountLensScene({
         app,
         host,
         cursor,
         glass,
         reducedMotion,
         onScrollTrackResize: applyScrollTrackHeight,
+    }).then((scene) => {
+        if (scene?.scrollDrive) {
+            applyScrollTrackHeight();
+            scene.scrollDrive.refresh();
+        }
     });
-    if (scene?.scrollDrive) {
-        applyScrollTrackHeight();
-        scene.scrollDrive.refresh();
+
+    const idleHint = document.getElementById("lens-idle-hint");
+    if (idleHint) {
+        const idleMs = 2200;
+        let idleTimer = 0;
+        let dragging = false;
+        const heroInView = () => {
+            const rect = host.getBoundingClientRect();
+            return rect.bottom > 64 && rect.top < window.innerHeight - 32;
+        };
+        const hideHint = () => idleHint.classList.remove("is-hinting");
+        const armHint = () => {
+            window.clearTimeout(idleTimer);
+            hideHint();
+            idleTimer = window.setTimeout(() => {
+                if (!dragging && heroInView()) idleHint.classList.add("is-hinting");
+            }, idleMs);
+        };
+        window.addEventListener("scroll", armHint, { passive: true });
+        host.addEventListener("pointerdown", (event) => {
+            if (event.button !== 0 && event.button !== 2) return;
+            dragging = true;
+            hideHint();
+            window.clearTimeout(idleTimer);
+        });
+        const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            armHint();
+        };
+        window.addEventListener("pointerup", endDrag);
+        window.addEventListener("pointercancel", endDrag);
+        armHint();
     }
 }

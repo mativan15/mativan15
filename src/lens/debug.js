@@ -1,6 +1,8 @@
 // The panel only writes a value after that control is moved. Reading the
 // live scene into the widgets does not push anything back.
 
+import { isDebugMode, onDebugMode } from './debug-mode.js'
+
 const STYLE = `
 #debug-toggle {
   position: fixed;
@@ -518,11 +520,19 @@ export function mountDebug(ctx) {
   }
   toggle.addEventListener('click', () => setOpen(panel.hidden))
   window.addEventListener('keydown', (event) => {
-    if (event.key !== '`' || event.repeat) return
+    if (event.key !== '`' || event.shiftKey || event.repeat) return
+    if (!isDebugMode()) return
     if (event.target instanceof HTMLInputElement) return
     event.preventDefault()
     setOpen(panel.hidden)
   })
+
+  const applyMode = (on) => {
+    toggle.hidden = !on
+    if (!on) setOpen(false)
+  }
+  applyMode(isDebugMode())
+  onDebugMode(applyMode)
 
   document.body.append(toggle, panel)
 

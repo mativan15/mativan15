@@ -27,8 +27,8 @@ export const SCROLL_STORY_KEYFRAMES = {
   },
   /** Uniform multiplier on all beam ribbon uBeamLevel values. */
   beamBrightness: {
-    start: 0.32,
-    end: 0.32,
+    start: 0,
+    end: 0,
   },
   /** Multiplier on apex beam spread. Apex stays 1; ends are much wider. */
   beamSpread: {
@@ -52,10 +52,10 @@ export const SCROLL_STORY_KEYFRAMES = {
       deep: '#f0b0ff',
     },
     end: {
-      glow: '#6eb6ff',
-      core: '#ff7ad9',
-      red: '#7dffc3',
-      deep: '#c9a6ff',
+      glow: '#ffb347',
+      core: '#5ee7ff',
+      red: '#ff7a3c',
+      deep: '#7dff6a',
     },
   },
 }

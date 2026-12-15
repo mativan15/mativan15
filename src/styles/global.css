@@ -28,7 +28,7 @@
 }
 
 html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
 }
 
 body {
@@ -1346,6 +1346,44 @@ h3 {
     font: 13px/1.45 ui-sans-serif, system-ui, sans-serif;
     pointer-events: none;
     background: rgba(7, 9, 13, 0.88);
+}
+
+.lens-idle-hint {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 28px;
+    z-index: 32;
+    margin: 0;
+    text-align: center;
+    color: #e6edf4;
+    font: 13px/1.4 ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.lens-idle-hint.is-hinting {
+    animation: lens-idle-pulse 3.2s ease-in-out infinite;
+}
+
+@keyframes lens-idle-pulse {
+    0%,
+    100% {
+        opacity: 0;
+    }
+
+    18%,
+    82% {
+        opacity: 0.42;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lens-idle-hint.is-hinting {
+        animation: none;
+        opacity: 0.5;
+    }
 }
 
 .lens-cursor {

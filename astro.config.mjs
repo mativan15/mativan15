@@ -21,6 +21,10 @@ const buildBoot = () => {
         minify: production,
         sourcemap: !production,
         legalComments: "none",
+        define: {
+            "import.meta.env.DEV": String(!production),
+            "import.meta.env.PROD": String(production),
+        },
         plugins: [
             {
                 name: "glsl-raw",

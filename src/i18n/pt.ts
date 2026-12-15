@@ -18,6 +18,7 @@ const pt = {
     "lang.label": "Idioma",
     "lang.changed": "Idioma alterado para português",
     "hint": "Mova o ponteiro",
+    "hero.idle": "Role, ou arraste para olhar em volta",
     "canopy.line": "Estudante de Ciência da Computação na Universidad Católica San Pablo, em Arequipa, agora em intercâmbio no ICMC, Universidade de São Paulo, em São Carlos. Estou aberto a colaborações.",
     "work.title": "Trabalho selecionado",
     "work.intro": "Um livro por repositório. A nota diz o que o programa faz de verdade.",

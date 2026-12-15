@@ -46,6 +46,31 @@ export function startChrome(reducedMotion: boolean, i18n: SiteI18n): void {
         });
     }
 
+    document.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+        const targetNode = event.target;
+        if (!(targetNode instanceof Element)) {
+            return;
+        }
+        const link = targetNode.closest("a[href^='#']");
+        if (!(link instanceof HTMLAnchorElement) || link.target) {
+            return;
+        }
+        const id = decodeURIComponent(link.hash.slice(1));
+        if (!id) {
+            return;
+        }
+        const destination = document.getElementById(id);
+        if (!destination) {
+            return;
+        }
+        event.preventDefault();
+        destination.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+        history.pushState(null, "", `#${id}`);
+    });
+
     if ("IntersectionObserver" in window) {
         const revealObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach((entry) => {

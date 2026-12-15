@@ -2,7 +2,6 @@ import { startI18n } from "../i18n";
 import { startChrome } from "./chrome";
 import { startLensHero } from "./lens-hero";
 import { startShelf } from "./shelf";
-import { startVisualDebug } from "./visual-debug";
 import { applyTuneCss, loadTune } from "./visual-tune";
 
 export function boot(): void {
@@ -13,5 +12,7 @@ export function boot(): void {
     startChrome(reducedMotion, i18n);
     startLensHero(reducedMotion);
     startShelf(reducedMotion, i18n);
-    startVisualDebug();
+    if (import.meta.env.DEV) {
+        void import("./visual-debug").then((m) => m.startVisualDebug());
+    }
 }

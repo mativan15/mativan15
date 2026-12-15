@@ -157,6 +157,7 @@ export function createLetterPlane() {
   const material = new THREE.ShaderMaterial({
     uniforms,
     side: THREE.DoubleSide,
+    transparent: true,
     toneMapped: false,
     vertexShader: `
       varying vec2 vUv;
@@ -182,7 +183,13 @@ export function createLetterPlane() {
           );
           color = interferenceColor(color, frag, mask);
         }
-        gl_FragColor = vec4(color * uAmbient, 1.0);
+        vec2 fromMid = abs(vUv - 0.5) * 2.0;
+        float side = smoothstep(1.0, 0.46, max(fromMid.x, fromMid.y));
+        float corner = smoothstep(1.25, 0.62, length(fromMid));
+        float edgeFade = side * corner;
+        color = mix(uInkBg, color, edgeFade);
+        if (edgeFade < 0.01) discard;
+        gl_FragColor = vec4(color * uAmbient, edgeFade);
       }
     `,
   })
