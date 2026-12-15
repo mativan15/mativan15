@@ -261,7 +261,8 @@ export function startShelf(reducedMotion: boolean, i18n: SiteI18n): void {
 
     const centerOf = (count: number): number => (count <= 1 ? 0 : Math.floor((count - 1) / 2));
 
-    let slots: { node: HTMLButtonElement; source: number; place: number; copy: number }[] = [];
+    type ShelfSlot = { node: HTMLButtonElement; source: number; place: number; copy: number };
+    let slots: ShelfSlot[] = [];
 
     const rebuildSlots = (): void => {
         slots.forEach((slot) => {
@@ -355,12 +356,12 @@ export function startShelf(reducedMotion: boolean, i18n: SiteI18n): void {
             return null;
         }
         const loop = count * loopRepeats(count);
-        let best: (typeof slots)[number] | null = null;
+        let best: ShelfSlot | null = null;
         let bestDistance = Infinity;
-        let front: (typeof slots)[number] | null = null;
-        slots.forEach((slot) => {
+        let front: ShelfSlot | null = null;
+        for (const slot of slots) {
             if (slot.node.hidden) {
-                return;
+                continue;
             }
             if (slot.node.getAttribute("aria-current") === "true") {
                 front = slot;
@@ -371,7 +372,7 @@ export function startShelf(reducedMotion: boolean, i18n: SiteI18n): void {
                 bestDistance = distance;
                 best = slot;
             }
-        });
+        }
         if (!best) {
             return null;
         }

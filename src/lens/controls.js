@@ -29,7 +29,7 @@ function objectKind(object) {
   return null
 }
 
-export function bindControls({ canvas, camera, orbit, lens, lamp, name, state, allowCameraTranslate }) {
+export function bindControls({ canvas, camera, orbit, lens, name, state, allowCameraTranslate }) {
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
   let drag = null
